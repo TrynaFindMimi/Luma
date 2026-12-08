@@ -3,6 +3,6 @@
   "buildCommand": "npm run build",
   "installCommand": "npm install",
   "crons": [
-    { "path": "/api/jobs/recover-batches", "schedule": "*/10 * * * *" }
+    { "path": "/api/jobs/recover-batches", "schedule": "0 3 * * *" }
   ]
 }
