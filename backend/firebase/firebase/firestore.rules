@@ -1,0 +1,11 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // All reads/writes pass through authenticated Vercel server routes.
+    // Firebase Admin SDK bypasses client rules; every route must enforce RBAC
+    // and businessId scoping before it touches Firestore.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

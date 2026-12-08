@@ -1,0 +1,10 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Uploads are issued through short-lived server-generated URLs and scanned
+    // before publication. No direct anonymous client access is enabled.
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,0 +1,18 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: rewards
+      POSTGRES_USER: rewards
+      POSTGRES_PASSWORD: rewards
+    ports:
+      - "5432:5432"
+    volumes:
+      - rewards_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rewards -d rewards"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+volumes:
+  rewards_pg:

@@ -1,0 +1,47 @@
+{
+  "name": "luma-rewards",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": ">=22 <24"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "test": "tsx --test test/*.test.ts",
+    "test:integration": "RUN_INTEGRATION=1 node --env-file=.env --import tsx --test test/integration/*.test.ts",
+    "db:migrate": "node --env-file=.env scripts/migrate.mjs",
+    "db:seed": "node --env-file=.env scripts/seed.mjs",
+    "db:reset-demo": "node --env-file=.env scripts/reset-demo.mjs",
+    "firebase:seed": "node --env-file=.env scripts/seed-firebase.mjs"
+  },
+  "dependencies": {
+    "firebase": "12.8.0",
+    "firebase-admin": "13.5.0",
+    "libphonenumber-js": "^1.12.29",
+    "lucide-react": "^0.468.0",
+    "next": "^15.2.0",
+    "pg": "^8.13.1",
+    "qrcode": "^1.5.4",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.5",
+    "@types/pg": "^8.15.5",
+    "@types/qrcode": "^1.5.5",
+    "@types/react": "^19.0.3",
+    "@types/react-dom": "^19.0.2",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  },
+  "overrides": {
+    "postcss": "^8.5.34",
+    "@grpc/grpc-js": "^1.14.7",
+    "@firebase/database-compat": "2.0.0",
+    "uuid": "^11.1.1",
+    "joi": "^17.13.9"
+  }
+}
