@@ -34,7 +34,7 @@ export async function POST(request: NextRequest) {
       ? await claimBySignedToken(client, parsed.data.token, parsed.data.phone)
       : await claimBySerial(client, parsed.data.serial, parsed.data.phone);
     const publicResult = result.status === "registered"
-      ? { status: "registered", cardUrl: makeCustomerCardUrl(result.cardAccessToken) }
+      ? { status: "registered", cardUrl: makeCustomerCardUrl((result as { cardAccessToken: string }).cardAccessToken) }
       : result;
     return NextResponse.json(publicResult, { status: result.status === "registered" ? 200 : 409 });
   } catch (error) {

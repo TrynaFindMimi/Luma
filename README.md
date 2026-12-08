@@ -1,40 +1,51 @@
-# Luma Rewards
+# Luma Rewards (Beta)
 
-Panel web para gestionar negocios, cupos, lotes y tarjetas de fidelidad QR/NFC. El MVP registra visitas desde un QR del negocio que rota cada 60 segundos, desbloquea descuentos al 5.º o 10.º sello para una compra futura y evita el doble canje. Cada tarjeta emitida tiene su propio QR de registro. Apple/Google Wallet y NFC SUN reales todavía no están conectados.
+Plataforma de fidelización para negocios locales: emisión de tarjetas con QR, registro de visitas y canje de recompensas.
+
+> **Estado: Beta (en desarrollo activo).** El producto está funcional en su núcleo, pero sigue evolucionando. No usar credenciales de ejemplo en producción.
+
+## Estructura del repositorio
+
+```
+.
+├── frontend/   # App Next.js (landing, panel, flujo de reclamo, API routes)
+├── backend/    # Lógica de dominio, migraciones SQL, Firebase rules/scripts
+├── docs/       # Arquitectura y notas
+└── test/       # Pruebas del dominio
+```
+
+- **Frontend (despliegue Vercel):** `frontend/` — Next.js 15. La landing pública vive en `/`, el panel en `/dashboard`.
+- **Backend (lógica/datos):** `backend/` — adaptadores Postgres/Firebase, migraciones, reglas Firestore/Storage y scripts.
 
 ## Desarrollo local
 
-1. `cp .env.example .env` (las contraseñas y secretos de ejemplo solo son para local).
-2. `docker compose up -d`
-3. `npm install`
-4. `npm run db:migrate`
-5. `npm run db:seed`
-6. `npm run db:reset-demo` — limpia solo PostgreSQL local y conserva las cuentas temporales y el negocio sin tarjetas ni cupo.
-7. `npm run dev` → abre `http://localhost:3000`
+```bash
+# 1) Base de datos local (Postgres)
+docker compose -f backend/docker-compose.yml up -d
 
-### Cuentas locales
+# 2) Variables de entorno
+cp backend/.env.example frontend/.env.local
 
-En `/login`, los botones **Administrador** y **Negocio** solo aparecen en `NODE_ENV=development`:
+# 3) Instalar y migrar
+cd frontend
+npm install
+npm run db:migrate
+npm run db:seed
 
-- `admin@luma.test` — `LocalAdminPassphrase-2026!` — código local temporal `000000`; secreto local de Authenticator: `JBSWY3DPEHPK3PXP`.
-- `negocio@luma.test` — `LocalMerchantPassphrase-2026!`.
+# 4) Levantar
+npm run dev
+# http://localhost:3000
+```
 
-El bypass TOTP `000000` solo existe con `NODE_ENV=development`; en producción el admin necesita TOTP real. La seed crea “Café Nube” con cupo cero para que el admin asigne capacidad antes de emitir. El cliente que recibe una tarjeta no crea cuenta. **No uses estos datos ni el secreto TOTP en producción.** La seed y el reset no deben usarse en producción; el reset además bloquea hosts distintos de localhost.
+### Cuentas demo (solo desarrollo)
+- Admin: `admin@luma.test` / `LocalAdminPassphrase-2026!` (TOTP dev: `000000`)
+- Negocio: `negocio@luma.test` / `LocalMerchantPassphrase-2026!`
 
-## Tests
+## Despliegue
 
-- `npm test` — reglas de cupo, visitas, descuentos, firmas, expiración y TOTP.
-- `npm run test:integration` — PostgreSQL real: emisión concurrente, QR de un solo uso y canje idempotente. Requiere `.env`, DB migrada; genera fixtures de integración que se limpian con `db:reset-demo`.
-- `npm run build` — build optimizado de Next.js.
+- **Vercel (frontend):** importar el repo y configurar **Root Directory = `frontend`**. Framework: Next.js. Añadir variables de entorno desde `backend/.env.example`.
+- **Firebase:** configurar proyecto y credenciales (ver `backend/firebase/` y `frontend/.env.example`). El config web público se define con `NEXT_PUBLIC_FIREBASE_*`.
 
-## Firebase + Vercel
+## Versión
 
-Los route handlers ya admiten los proveedores `AUTH_PROVIDER=firebase` y `DATA_PROVIDER=firebase`. Para desarrollo local, PostgreSQL sigue como proveedor predeterminado. Firestore Rules bloquea acceso directo desde el cliente; el servidor Vercel usa Firebase Admin y claims `role`/`businessId`. La emisión reserva cupo en una transacción, escribe las tarjetas por lotes y finaliza el lote de forma idempotente; un cron libera reservas abandonadas.
-
-1. Crea Firebase Auth/Identity Platform con Email/Password y MFA TOTP habilitados; crea Firestore y Storage.
-2. Usa la Firebase Emulator Suite para pruebas locales (`firebase emulators:start --only auth,firestore,storage`); configura `FIREBASE_AUTH_EMULATOR_HOST`, `FIRESTORE_EMULATOR_HOST` y `NEXT_PUBLIC_FIREBASE_USE_EMULATOR=true`.
-3. En `.env`, cambia ambos proveedores a `firebase`, añade las credenciales de Admin y las variables públicas de Firebase; ejecuta `ALLOW_FIREBASE_TEST_SEED=1 npm run firebase:seed` solo contra el emulador/proyecto de desarrollo.
-4. En Vercel configura esos secretos server-side, `AUTH_PROVIDER=firebase`, `DATA_PROVIDER=firebase` y `CRON_SECRET`; despliega reglas/índices con `firebase deploy --only firestore:rules,firestore:indexes,storage`.
-5. Antes de producción verifica TOTP MFA del admin, App Check, índices, backup/restore, límites/costos de Firestore y el cron en Preview. No uses cuentas temporales en producción.
-
-No hay un proyecto Firebase ni credenciales de despliegue conectadas a esta sesión, así que no he publicado la aplicación. La configuración y las tareas previas están documentadas en [`docs/architecture.md`](docs/architecture.md).
+`v0.1.0-beta.1` — ver `frontend/lib/version.ts`.
